@@ -87,9 +87,9 @@ jobs:
       # image is pinned to the digest of the report image matching the action
       # version: the action would resolve the matching report-* tag itself, but
       # a tag can be repointed, and this job signs what it produces, so it must
-      # not pull a moving image. Dependabot bumps the action pin but not this
-      # digest; update both together, and keep the trailing tag comment in
-      # sync so a reviewer can cross-reference it. release.yml only runs on a
+      # not pull a moving image. Renovate moves both pins in one pull request
+      # (renovate.json); by hand, update both together and keep the trailing
+      # tag comment in sync so a reviewer can cross-reference it. release.yml only runs on a
       # tag, so make verify-pins checks the pairing in the quality gates on
       # every PR. It compares the two version comments, not the digest itself.
       - name: Render SBOM report
