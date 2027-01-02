@@ -1,0 +1,49 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Renovate merges every update, majors included, once all checks are green. It merges itself (platformAutomerge off), because GitHub would wait for the required checks only. A release must be 7 days old, so a compromised one can be caught upstream; registries without release dates, such as ghcr.io, skip the wait. Security fixes known to osv.dev skip it too.",
+  "automerge": true,
+  "platformAutomerge": false,
+  "minimumReleaseAge": "7 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "osvVulnerabilityAlerts": true,
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "labels": ["dependencies"],
+  "enabledManagers": ["github-actions", "npm", "custom.regex"],
+  "customManagers": [
+    {
+      "description": "The blitsbom report image that release.yml pins by digest next to the action",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "image: (?<depName>ghcr\\.io/no42-org/blitsbom)@(?<currentDigest>sha256:[0-9a-f]{64}) # (?<currentValue>report-\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "regex:^(?<compatibility>report)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "A major release gets a month to settle",
+      "matchUpdateTypes": ["major"],
+      "minimumReleaseAge": "30 days",
+      "addLabels": ["breaking-change"]
+    },
+    {
+      "description": "make verify-pins wants the action and its report image at one version, so both move in one pull request",
+      "matchPackageNames": ["no42-org/blitsbom", "ghcr.io/no42-org/blitsbom"],
+      "groupName": "blitsbom"
+    },
+    {
+      "description": "lit is the one runtime dependency and is external to the ESM bundle, so a major is a peer change that consumers see",
+      "matchPackageNames": ["lit"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "TypeScript 7 dropped the JavaScript Compiler API that the bundled dist/index.d.ts needs. See issue #6",
+      "matchPackageNames": ["typescript"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
+}
